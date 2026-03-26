@@ -1,0 +1,92 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+
+@import 'variables';
+@import 'animations';
+
+@include mat.core();
+
+$bidblitz-primary: mat.define-palette(mat.$indigo-palette, 900);
+$bidblitz-accent: mat.define-palette(mat.$orange-palette, 700);
+$bidblitz-warn: mat.define-palette(mat.$red-palette);
+
+$bidblitz-theme: mat.define-light-theme((
+  color: (
+    primary: $bidblitz-primary,
+    accent: $bidblitz-accent,
+    warn: $bidblitz-warn,
+  ),
+  typography: mat.define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($bidblitz-theme);
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.bid-amount {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+
+  &.connected {
+    background-color: var(--color-active);
+  }
+
+  &.reconnecting {
+    background-color: var(--color-outbid);
+    animation: pulse 1s infinite;
+  }
+
+  &.disconnected {
+    background-color: var(--color-urgent);
+  }
+}
+
+mat-card {
+  border-radius: var(--border-radius) !important;
+}
+
+.error-text {
+  color: var(--color-urgent);
+  font-size: var(--font-size-sm);
+}
+
+.success-text {
+  color: var(--color-active);
+  font-size: var(--font-size-sm);
+}
+
+.warning-text {
+  color: var(--color-outbid);
+  font-size: var(--font-size-sm);
+}

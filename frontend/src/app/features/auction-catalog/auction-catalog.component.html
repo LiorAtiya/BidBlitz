@@ -1,0 +1,43 @@
+<div class="catalog-container">
+  <div class="catalog-header">
+    <h1 class="catalog-title">Live Auctions</h1>
+    <p class="catalog-subtitle">Bid on rare and vintage items. Real-time updates powered by SSE.</p>
+  </div>
+
+  @if (loadingList$ | async) {
+    <div class="auction-grid">
+      @for (item of skeletonItems; track $index) {
+        <div class="skeleton-card">
+          <div class="skeleton skeleton-image"></div>
+          <div class="skeleton-body">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-price"></div>
+            <div class="skeleton skeleton-meta"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (listError$ | async) {
+    <div class="error-state">
+      <span class="error-icon">⚠️</span>
+      <p class="error-message">{{ listError$ | async }}</p>
+      <button class="retry-btn" (click)="retry()">Try Again</button>
+    </div>
+  } @else {
+    @if ((auctions$ | async)?.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">🔨</span>
+        <p>No auctions available at the moment.</p>
+      </div>
+    } @else {
+      <div class="auction-grid">
+        @for (auction of auctions$ | async; track trackByAuction($index, auction)) {
+          <app-auction-card
+            [auction]="auction"
+            (selected)="onAuctionSelected($event)">
+          </app-auction-card>
+        }
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,4 @@
+1.  באג קטן בserver (קיים במקור, לא שלך) — שורה 184:
+
+previousBid: amount,  // ❌ אמור להיות: previousBid: auction.currentBid לפני העדכון
+‏כשאתה מגיש הצעה, ה-previousBid בevent מוחזר שגוי (מחזיר את הסכום החדש במקום הישן). זה באג מהמשימה עצמה — אל תתקן אותו, רק תדע שה-previousBid בevent של POST /api/bid לא אמין. ה-previousBid מ-bot bids (שורה 96) תקין.

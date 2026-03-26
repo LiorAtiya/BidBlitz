@@ -1,0 +1,113 @@
+<div class="detail-container">
+  <button mat-button class="back-btn" (click)="goBack()">
+    ← Back to Auctions
+  </button>
+
+  @if (loadingDetail$ | async) {
+    <div class="loading-state">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Loading auction details...</p>
+    </div>
+  } @else if (detailError$ | async) {
+    <div class="error-state">
+      <span class="error-icon">⚠️</span>
+      <p>{{ detailError$ | async }}</p>
+      <button mat-raised-button color="primary" (click)="goBack()">Back to Auctions</button>
+    </div>
+  } @else {
+    <ng-container *ngIf="auction$ | async as auction; else notFound">
+      <div class="auction-detail">
+        <div class="auction-main">
+          <div class="auction-hero">
+            <div class="hero-image">
+              <span class="hero-emoji">{{ auction.image }}</span>
+            </div>
+            <div class="hero-info">
+              <div class="hero-header">
+                <app-bid-badge [status]="getBadgeStatus(auction)"></app-bid-badge>
+                @if (auction.status === 'active' && checkUrgency(auction)) {
+                  <app-snipe-shield [isUrgent]="true"></app-snipe-shield>
+                }
+              </div>
+              <h1 class="auction-title">{{ auction.title }}</h1>
+              <div class="price-section">
+                <div class="price-label">
+                  @if (auction.status === 'ended') { Final Price } @else { Current Bid }
+                </div>
+                <div
+                  class="price-value"
+                  [appPulseOnChange]="auction.currentBid"
+                  [pulseClass]="'animate-flash-green'">
+                  {{ auction.currentBid | currencyIls }}
+                </div>
+              </div>
+
+              <div class="bidder-section">
+                @if (auction.status === 'ended') {
+                  @if (auction.currentBidder) {
+                    <div class="winner-banner">
+                      <span class="trophy">🏆</span>
+                      <div>
+                        <div class="winner-label">Auction Winner</div>
+                        <div class="winner-name">{{ auction.currentBidder }}</div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="no-winner">No bids were placed on this item.</div>
+                  }
+                } @else {
+                  @if (auction.currentBidder) {
+                    <div class="current-bidder">
+                      <span class="bidder-icon">👤</span>
+                      <span>Top bid by <strong>{{ auction.currentBidder }}</strong></span>
+                    </div>
+                  } @else {
+                    <div class="no-bids-yet">Be the first to bid on this item!</div>
+                  }
+                }
+              </div>
+
+              <div class="meta-section">
+                <div class="meta-item">
+                  <span class="meta-label">Starting Price</span>
+                  <span class="meta-value">{{ auction.startPrice | currencyIls }}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Total Bids</span>
+                  <span class="meta-value">{{ (auction.bidHistory?.length ?? auction.bidCount ?? 0) }}</span>
+                </div>
+                @if (auction.status === 'active') {
+                  <div class="meta-item">
+                    <span class="meta-label">Time Remaining</span>
+                    <app-countdown-timer
+                      [endTime]="auction.endsAt"
+                      (expired)="onTimerExpired()">
+                    </app-countdown-timer>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (auction.status === 'active') {
+            <div class="bid-form-section">
+              <app-bid-form [auction]="auction"></app-bid-form>
+            </div>
+          }
+        </div>
+
+        <div class="auction-sidebar">
+          <app-bid-history [bids]="auction.bidHistory ?? []"></app-bid-history>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #notFound>
+      <div class="not-found-state">
+        <span class="not-found-icon">🔍</span>
+        <p>Auction not found.</p>
+        <button mat-raised-button color="primary" (click)="goBack()">Back to Auctions</button>
+      </div>
+    </ng-template>
+  }
+</div>

@@ -1,0 +1,18 @@
+<header class="app-header">
+  <div class="header-content">
+    <div class="logo">
+      <span class="logo-icon">🔨</span>
+      <span class="logo-text">BidBlitz</span>
+    </div>
+    <div *ngIf="connectionStatus$ | async as status"
+         class="connection-status"
+         [class]="status">
+      <span class="status-dot" [class]="status"></span>
+      <span class="status-label">{{ getStatusLabel(status) }}</span>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>

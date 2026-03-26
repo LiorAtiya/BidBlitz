@@ -1,0 +1,61 @@
+<mat-card class="auction-card" matRipple (click)="onCardClick()">
+  <div class="card-image-container">
+    <span class="card-emoji">{{ auction.image }}</span>
+    <div class="badge-container">
+      <app-bid-badge [status]="badgeStatus"></app-bid-badge>
+    </div>
+  </div>
+
+  <mat-card-content class="card-content">
+    <h3 class="card-title">{{ auction.title }}</h3>
+
+    <div class="bid-info">
+      <div class="current-bid-label">
+        @if (auction.status === 'ended') {
+          Final Price
+        } @else {
+          Current Bid
+        }
+      </div>
+      <div
+        class="current-bid-amount"
+        [appPulseOnChange]="auction.currentBid"
+        [pulseClass]="'animate-flash-green'">
+        {{ auction.currentBid | currencyIls }}
+      </div>
+    </div>
+
+    <div class="bidder-info">
+      @if (auction.status === 'ended') {
+        @if (auction.currentBidder) {
+          <span class="winner-label">Winner: <strong>{{ auction.currentBidder }}</strong></span>
+        } @else {
+          <span class="no-winner">No bids placed</span>
+        }
+      } @else {
+        @if (auction.currentBidder) {
+          <span class="current-bidder">Top bidder: {{ auction.currentBidder }}</span>
+        } @else {
+          <span class="no-bids">No bids yet — be the first!</span>
+        }
+      }
+    </div>
+
+    <div class="card-footer">
+      <div class="bid-count">
+        {{ auction.bidCount ?? 0 }} bid{{ (auction.bidCount ?? 0) !== 1 ? 's' : '' }}
+      </div>
+      @if (auction.status === 'active') {
+        <div class="timer-container">
+          <span class="timer-icon">⏱</span>
+          <app-countdown-timer
+            [endTime]="auction.endsAt"
+            (expired)="onTimerExpired()">
+          </app-countdown-timer>
+        </div>
+      } @else {
+        <div class="ended-label">Auction Ended</div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

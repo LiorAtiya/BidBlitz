@@ -1,0 +1,37 @@
+<div class="bid-history-container">
+  <div class="history-header">
+    <h3 class="history-title">
+      Bid History
+      @if (sortedBids.length > 0) {
+        <span class="bid-count">{{ sortedBids.length }}</span>
+      }
+    </h3>
+  </div>
+
+  @if (sortedBids.length === 0) {
+    <div class="empty-history">
+      <span class="empty-icon">📋</span>
+      <p>No bids yet. Be the first to bid!</p>
+    </div>
+  } @else {
+    <div class="bids-list">
+      @for (bid of sortedBids; track bid.timestamp; let i = $index) {
+        <div class="bid-item animate-slide-in" [class.top-bid]="i === 0">
+          <div class="bid-avatar">
+            {{ bid.bidder.charAt(0).toUpperCase() }}
+          </div>
+          <div class="bid-details">
+            <div class="bid-bidder">{{ bid.bidder }}</div>
+            <div class="bid-time">{{ getRelativeTime(bid.timestamp) }}</div>
+          </div>
+          <div class="bid-amount">
+            {{ bid.amount | currencyIls }}
+            @if (i === 0) {
+              <span class="leading-badge">Leading</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

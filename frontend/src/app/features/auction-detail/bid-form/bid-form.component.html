@@ -1,0 +1,137 @@
+<div class="bid-form-wrapper">
+  <h2 class="form-title">Place Your Bid</h2>
+
+  <!-- Accepted state -->
+  @if (pendingBid.status === 'accepted') {
+    <div class="status-banner accepted animate-fade-in">
+      <span class="status-icon">✅</span>
+      <div class="status-content">
+        <div class="status-title">Bid Accepted!</div>
+        <div class="status-message">
+          Your bid of ₪{{ pendingBid.amount }} was placed successfully.
+        </div>
+      </div>
+      <button class="dismiss-btn" (click)="clearStatus()">✕</button>
+    </div>
+  }
+
+  <!-- Outbid state -->
+  @if (pendingBid.status === 'outbid') {
+    <div class="status-banner outbid animate-fade-in">
+      <span class="status-icon">📢</span>
+      <div class="status-content">
+        <div class="status-title">You've Been Outbid!</div>
+        <div class="status-message">
+          New highest bid: ₪{{ pendingBid.outbidAmount }}
+        </div>
+      </div>
+      <button class="dismiss-btn" (click)="clearStatus()">✕</button>
+    </div>
+  }
+
+  <!-- Ended during bid -->
+  @if (pendingBid.status === 'ended_during_bid') {
+    <div class="status-banner ended animate-fade-in">
+      <span class="status-icon">🔨</span>
+      <div class="status-content">
+        <div class="status-title">Auction Ended</div>
+        <div class="status-message">
+          This auction ended while your bid was processing.
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Error state -->
+  @if (pendingBid.status === 'error') {
+    <div class="status-banner error animate-fade-in">
+      <span class="status-icon">❌</span>
+      <div class="status-content">
+        <div class="status-title">Bid Failed</div>
+        <div class="status-message">{{ pendingBid.errorMessage }}</div>
+      </div>
+      <button class="dismiss-btn" (click)="clearStatus()">✕</button>
+    </div>
+  }
+
+  @if (auction.status === 'active' && pendingBid.status !== 'ended_during_bid') {
+    <form (ngSubmit)="placeBid()" #bidForm="ngForm" class="bid-form">
+      <!-- Bidder name -->
+      @if (showBidderInput) {
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Your Name</mat-label>
+          <input
+            matInput
+            [(ngModel)]="bidderName"
+            name="bidder"
+            placeholder="Enter your bidder name"
+            [disabled]="isSubmitting"
+            required>
+        </mat-form-field>
+      } @else {
+        <div class="bidder-display">
+          <span class="bidder-icon">👤</span>
+          Bidding as <strong>{{ bidderName }}</strong>
+          <button type="button" class="change-name-btn" (click)="showBidderInput = true">Change</button>
+        </div>
+      }
+
+      <!-- Min bid hint -->
+      <div class="min-bid-hint">
+        Minimum bid: <strong>₪{{ minBid }}</strong>
+      </div>
+
+      <!-- Stale amount warning -->
+      @if (amountStaleWarning) {
+        <div class="stale-warning animate-fade-in">
+          ⚠️ The current bid has increased. Please raise your amount.
+        </div>
+      }
+
+      <!-- Amount input -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Your Bid Amount (₪)</mat-label>
+        <span matPrefix>₪&nbsp;</span>
+        <input
+          matInput
+          type="number"
+          [(ngModel)]="bidAmount"
+          name="amount"
+          [min]="minBid"
+          [disabled]="isSubmitting"
+          placeholder="{{ minBid }}"
+          (ngModelChange)="onAmountChange()"
+          required>
+      </mat-form-field>
+
+      <!-- Validation error -->
+      @if (validationError) {
+        <div class="validation-error animate-fade-in">
+          {{ validationError }}
+        </div>
+      }
+
+      <!-- Submit button -->
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
+        class="submit-btn"
+        [disabled]="!canBid">
+        @if (isSubmitting) {
+          <mat-spinner diameter="20" color="accent"></mat-spinner>
+          <span>Processing...</span>
+        } @else {
+          <span>🔨 Place Bid</span>
+        }
+      </button>
+    </form>
+  }
+
+  @if (auction.status === 'ended') {
+    <div class="auction-closed-notice">
+      <span>🔒</span>
+      <p>This auction has ended. No more bids are accepted.</p>
+    </div>
+  }
+</div>
