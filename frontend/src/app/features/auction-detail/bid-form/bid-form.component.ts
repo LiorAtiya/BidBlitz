@@ -95,7 +95,8 @@ export class BidFormComponent implements OnInit, OnChanges, OnDestroy {
     return (
       this.auction.status === 'active' &&
       this.pendingBid.status !== 'submitting' &&
-      this.pendingBid.status !== 'ended_during_bid'
+      this.pendingBid.status !== 'ended_during_bid' &&
+      !this.amountStaleWarning
     );
   }
 
