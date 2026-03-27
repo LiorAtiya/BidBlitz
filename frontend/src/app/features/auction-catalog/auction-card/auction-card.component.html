@@ -4,6 +4,12 @@
     <div class="badge-container">
       <app-bid-badge [status]="badgeStatus"></app-bid-badge>
     </div>
+    @if (auction.status === 'ended') {
+      <div class="ended-overlay">
+        <span class="ended-overlay-icon">🏁</span>
+        <span class="ended-overlay-text">Ended</span>
+      </div>
+    }
   </div>
 
   <mat-card-content class="card-content">
@@ -50,7 +56,8 @@
           <span class="timer-icon">⏱</span>
           <app-countdown-timer
             [endTime]="auction.endsAt"
-            (expired)="onTimerExpired()">
+            (expired)="onTimerExpired()"
+            (urgencyChange)="onUrgencyChange($event)">
           </app-countdown-timer>
         </div>
       } @else {

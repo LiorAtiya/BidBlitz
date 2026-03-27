@@ -58,6 +58,8 @@ export class AuctionStore implements OnDestroy {
       } else if (event.type === 'auction_ended') {
         this.applyAuctionEndedEvent(event);
       }
+      // heartbeat events are intentionally ignored here —
+      // they are handled by SseService watchdog only
     });
   }
 

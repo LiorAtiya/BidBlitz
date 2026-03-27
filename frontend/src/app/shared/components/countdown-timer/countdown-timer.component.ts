@@ -51,6 +51,7 @@ import { takeUntil } from 'rxjs/operators';
 export class CountdownTimerComponent implements OnInit, OnDestroy, OnChanges {
   @Input() endTime: number = 0;
   @Output() expired = new EventEmitter<void>();
+  @Output() urgencyChange = new EventEmitter<boolean>();
 
   displayTime = '';
   isUrgent = false;
@@ -59,6 +60,7 @@ export class CountdownTimerComponent implements OnInit, OnDestroy, OnChanges {
   private readonly cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private hasEmittedExpired = false;
+  private lastUrgency = false;
 
   ngOnInit(): void {
     this.startTimer();
@@ -91,7 +93,12 @@ export class CountdownTimerComponent implements OnInit, OnDestroy, OnChanges {
         const minutes = Math.floor(totalSeconds / 60);
         const seconds = totalSeconds % 60;
         this.displayTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-        this.isUrgent = remaining < 30000;
+        const urgent = remaining < 30000;
+        if (urgent !== this.lastUrgency) {
+          this.lastUrgency = urgent;
+          this.urgencyChange.emit(urgent);
+        }
+        this.isUrgent = urgent;
         this.isEnded = false;
       }
 

@@ -88,11 +88,19 @@ export class BidStore implements OnDestroy {
           if (err.status === 409) {
             this.setPendingBid(auctionId, { status: 'ended_during_bid' });
           } else if (err.status === 400) {
-            const errorBody = err.error as { error?: string };
-            this.setPendingBid(auctionId, {
-              status: 'error',
-              errorMessage: errorBody?.error ?? 'Bid was rejected'
-            });
+            const errorBody = err.error as { error?: string; currentBid?: number };
+            // If server returns currentBid, someone outbid us during the delay
+            if (errorBody?.currentBid !== undefined) {
+              this.setPendingBid(auctionId, {
+                status: 'outbid',
+                outbidAmount: errorBody.currentBid
+              });
+            } else {
+              this.setPendingBid(auctionId, {
+                status: 'error',
+                errorMessage: errorBody?.error ?? 'Bid was rejected'
+              });
+            }
           } else {
             this.setPendingBid(auctionId, {
               status: 'error',
