@@ -1,4 +1,4 @@
-<div class="bid-form-wrapper">
+<div class="bid-form-wrapper" [class.animate-flash-orange]="pendingBid.status === 'outbid'">
   <h2 class="form-title">Place Your Bid</h2>
 
   <!-- Accepted state -->

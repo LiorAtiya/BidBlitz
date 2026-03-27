@@ -4,15 +4,22 @@ import {
   Output,
   EventEmitter,
   OnChanges,
+  OnInit,
+  OnDestroy,
   SimpleChanges,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatRippleModule } from '@angular/material/core';
+import { Subscription } from 'rxjs';
 import { Auction } from '../../../core/api/api.types';
+import { AuctionStore } from '../../../core/state/auction.store';
 import { CountdownTimerComponent } from '../../../shared/components/countdown-timer/countdown-timer.component';
 import { BidBadgeComponent, BadgeStatus } from '../../../shared/components/bid-badge/bid-badge.component';
+import { SnipeShieldComponent } from '../../../shared/components/snipe-shield/snipe-shield.component';
 import { CurrencyIlsPipe } from '../../../shared/pipes/currency-ils.pipe';
 import { PulseOnChangeDirective } from '../../../shared/directives/pulse-on-change.directive';
 
@@ -25,6 +32,7 @@ import { PulseOnChangeDirective } from '../../../shared/directives/pulse-on-chan
     MatRippleModule,
     CountdownTimerComponent,
     BidBadgeComponent,
+    SnipeShieldComponent,
     CurrencyIlsPipe,
     PulseOnChangeDirective
   ],
@@ -32,11 +40,40 @@ import { PulseOnChangeDirective } from '../../../shared/directives/pulse-on-chan
   styleUrl: './auction-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AuctionCardComponent implements OnChanges {
+export class AuctionCardComponent implements OnInit, OnChanges, OnDestroy {
   @Input() auction!: Auction;
   @Output() selected = new EventEmitter<string>();
 
+  private readonly auctionStore = inject(AuctionStore);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   isUrgent = false;
+  isSnipeAlert = false;
+  snipeDisabled = false;
+
+  private snipeAlertSubscription?: Subscription;
+  private snipeDisabledTimer?: ReturnType<typeof setTimeout>;
+
+  ngOnInit(): void {
+    this.snipeAlertSubscription = this.auctionStore.snipeAlertAuctionIds$.subscribe(ids => {
+      const wasAlert = this.isSnipeAlert;
+      this.isSnipeAlert = ids.has(this.auction?.id);
+
+      // When snipe alert activates, disable bid button for 2s
+      if (!wasAlert && this.isSnipeAlert) {
+        this.snipeDisabled = true;
+        if (this.snipeDisabledTimer) {
+          clearTimeout(this.snipeDisabledTimer);
+        }
+        this.snipeDisabledTimer = setTimeout(() => {
+          this.snipeDisabled = false;
+          this.cdr.markForCheck();
+        }, 2000);
+      }
+
+      this.cdr.markForCheck();
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['auction']) {
@@ -67,5 +104,12 @@ export class AuctionCardComponent implements OnChanges {
 
   onUrgencyChange(isUrgent: boolean): void {
     this.isUrgent = isUrgent;
+  }
+
+  ngOnDestroy(): void {
+    this.snipeAlertSubscription?.unsubscribe();
+    if (this.snipeDisabledTimer) {
+      clearTimeout(this.snipeDisabledTimer);
+    }
   }
 }

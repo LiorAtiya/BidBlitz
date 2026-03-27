@@ -15,7 +15,8 @@ const initialState: AuctionState = {
   listError: null,
   loadingDetail: false,
   detailError: null,
-  processedEventIds: []
+  processedEventIds: [],
+  snipeAlertAuctionIds: new Set<string>()
 };
 
 @Injectable({
@@ -46,6 +47,10 @@ export class AuctionStore implements OnDestroy {
 
   readonly detailError$: Observable<string | null> = this.state$.pipe(
     map(state => state.detailError)
+  );
+
+  readonly snipeAlertAuctionIds$: Observable<Set<string>> = this.state$.pipe(
+    map(state => state.snipeAlertAuctionIds ?? new Set())
   );
 
   constructor() {
@@ -179,6 +184,23 @@ export class AuctionStore implements OnDestroy {
     }
 
     this.updateState({ auctions: auctionsMap, processedEventIds: newProcessedIds });
+
+    // Snipe alert: if new_bid arrives with < 10s remaining, trigger alert
+    const updatedAuction = auctionsMap.get(event.auctionId);
+    if (updatedAuction) {
+      const timeRemaining = updatedAuction.endsAt - Date.now();
+      if (timeRemaining > 0 && timeRemaining < 10000) {
+        const snipeAlertIds = new Set(this.state$.value.snipeAlertAuctionIds ?? []);
+        snipeAlertIds.add(event.auctionId);
+        this.updateState({ snipeAlertAuctionIds: snipeAlertIds });
+        setTimeout(() => {
+          const current = this.state$.value;
+          const ids = new Set(current.snipeAlertAuctionIds ?? []);
+          ids.delete(event.auctionId);
+          this.updateState({ snipeAlertAuctionIds: ids });
+        }, 5000);
+      }
+    }
   }
 
   applyAuctionEndedEvent(event: SseAuctionEndedEvent): void {

@@ -4,6 +4,10 @@
       <span class="logo-icon">🔨</span>
       <span class="logo-text">BidBlitz</span>
     </div>
+    <nav class="header-nav">
+      <a routerLink="/auctions" routerLinkActive="nav-link-active" class="nav-link">Auctions</a>
+      <a routerLink="/my-bids" routerLinkActive="nav-link-active" class="nav-link">My Bids</a>
+    </nav>
     <div *ngIf="connectionStatus$ | async as status"
          class="connection-status"
          [class]="status">

@@ -7,6 +7,7 @@ export interface AuctionState {
   loadingDetail: boolean;
   detailError: string | null;
   processedEventIds: string[]; // FIFO array capped at 500, used as Set
+  snipeAlertAuctionIds: Set<string>;
 }
 
 export type BidStatus = 'idle' | 'submitting' | 'accepted' | 'outbid' | 'ended_during_bid' | 'error';

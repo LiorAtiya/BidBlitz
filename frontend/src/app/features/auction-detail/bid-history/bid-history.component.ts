@@ -8,11 +8,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { BidRecord } from '../../../core/api/api.types';
 import { CurrencyIlsPipe } from '../../../shared/pipes/currency-ils.pipe';
+import { BidChartComponent } from '../../../shared/components/bid-chart/bid-chart.component';
 
 @Component({
   selector: 'app-bid-history',
   standalone: true,
-  imports: [CommonModule, CurrencyIlsPipe],
+  imports: [CommonModule, CurrencyIlsPipe, BidChartComponent],
   templateUrl: './bid-history.component.html',
   styleUrl: './bid-history.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

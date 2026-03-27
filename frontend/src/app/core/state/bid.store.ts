@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { map, timeout } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BidApiService } from '../api/bid-api.service';
+import { NotificationService } from '../notification.service';
 import { BidState, BidStatus, MyBidRecord, PendingBid } from './store.types';
 
 const MY_BIDS_STORAGE_KEY = 'bidblitz_my_bids';
@@ -18,6 +19,7 @@ const initialState: BidState = {
 })
 export class BidStore implements OnDestroy {
   private readonly bidApi = inject(BidApiService);
+  private readonly notificationService = inject(NotificationService);
 
   private readonly state$ = new BehaviorSubject<BidState>(this.loadInitialState());
 
@@ -95,6 +97,11 @@ export class BidStore implements OnDestroy {
                 status: 'outbid',
                 outbidAmount: errorBody.currentBid
               });
+              const hasBid = this.state$.value.myBids.some(b => b.auctionId === auctionId);
+              if (hasBid) {
+                this.notificationService.playOutbidSound();
+                this.notificationService.flashTitle('❗ Outbid! — BidBlitz');
+              }
             } else {
               this.setPendingBid(auctionId, {
                 status: 'error',
@@ -122,6 +129,11 @@ export class BidStore implements OnDestroy {
     const pending = state.pendingBids.get(auctionId);
     if (pending && (pending.status === 'submitting' || pending.status === 'accepted')) {
       this.setPendingBid(auctionId, { ...pending, status: 'outbid', outbidAmount: newAmount });
+      const hasBid = state.myBids.some(b => b.auctionId === auctionId);
+      if (hasBid) {
+        this.notificationService.playOutbidSound();
+        this.notificationService.flashTitle('❗ Outbid! — BidBlitz');
+      }
     }
   }
 

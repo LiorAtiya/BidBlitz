@@ -15,6 +15,15 @@
   <mat-card-content class="card-content">
     <h3 class="card-title">{{ auction.title }}</h3>
 
+    @if (isSnipeAlert || (auction.status === 'active' && isUrgent)) {
+      <div class="snipe-shield-row">
+        <app-snipe-shield
+          [isUrgent]="isUrgent"
+          [snipeAlert]="isSnipeAlert">
+        </app-snipe-shield>
+      </div>
+    }
+
     <div class="bid-info">
       <div class="current-bid-label">
         @if (auction.status === 'ended') {

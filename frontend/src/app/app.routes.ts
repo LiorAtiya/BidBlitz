@@ -12,5 +12,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auction-detail/auction-detail.component').then(m => m.AuctionDetailComponent)
   },
+  {
+    path: 'my-bids',
+    loadComponent: () =>
+      import('./features/my-bids/my-bids.component').then(m => m.MyBidsComponent)
+  },
   { path: '**', redirectTo: 'auctions' }
 ];

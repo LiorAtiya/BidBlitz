@@ -1,0 +1,75 @@
+<div class="my-bids-container">
+  <div class="page-header">
+    <h1 class="page-title">My Bids</h1>
+    <p class="page-subtitle">Track all auctions you've participated in.</p>
+  </div>
+
+  @if (rows.length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon">🔨</span>
+      <p class="empty-title">No bids yet</p>
+      <p class="empty-subtitle">Head over to the auction catalog and place your first bid!</p>
+      <a routerLink="/auctions" class="browse-link">Browse Auctions</a>
+    </div>
+  } @else {
+    <div class="bids-table-wrapper">
+      <table class="bids-table">
+        <thead>
+          <tr>
+            <th class="col-item">Item</th>
+            <th class="col-title">Auction</th>
+            <th class="col-bid">Your Bid</th>
+            <th class="col-current">Current Bid</th>
+            <th class="col-status">Status</th>
+            <th class="col-time">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.record.bid_id) {
+            <tr
+              class="bid-row"
+              [class.row-winning]="row.statusLabel === 'Winning'"
+              [class.row-outbid]="row.statusLabel === 'Outbid'"
+              [class.row-won]="row.statusLabel === 'Won'"
+              [class.row-lost]="row.statusLabel === 'Lost'">
+              <td class="col-item">
+                @if (row.auction) {
+                  <span class="item-emoji">{{ row.auction.image }}</span>
+                } @else {
+                  <span class="item-emoji">❓</span>
+                }
+              </td>
+              <td class="col-title">
+                @if (row.auction) {
+                  <a [routerLink]="['/auctions', row.record.auctionId]" class="auction-link">
+                    {{ row.auction.title }}
+                  </a>
+                } @else {
+                  <span class="unknown-auction">{{ row.record.auctionTitle }}</span>
+                }
+              </td>
+              <td class="col-bid">
+                <span class="bid-amount">{{ row.record.amount | currencyIls }}</span>
+              </td>
+              <td class="col-current">
+                @if (row.auction) {
+                  <span class="current-amount">{{ row.auction.currentBid | currencyIls }}</span>
+                } @else {
+                  <span class="unknown">—</span>
+                }
+              </td>
+              <td class="col-status">
+                <span class="status-badge status-{{ row.statusLabel.toLowerCase() }}">
+                  {{ row.statusEmoji }} {{ row.statusLabel }}
+                </span>
+              </td>
+              <td class="col-time">
+                <span class="time-label">{{ getRelativeTime(row.record.timestamp) }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
