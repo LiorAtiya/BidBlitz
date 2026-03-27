@@ -170,6 +170,43 @@ Basic implementations of each feature, possibly needing external chart library.
 
 ---
 
+### Unit Tests — Coverage Gaps (RC-1 SSE path + timeout)
+
+**Prompt:**
+> During requirements review I noticed two gaps in test coverage: (1) `markOutbid()` — the SSE path for RC-1 where the bid store is notified mid-flight — is not tested. (2) `loadAuctions()` timeout behavior is not tested. Add tests for both.
+
+**Expected:**
+Two additional tests.
+
+**Got:**
+- **Test 9** (`bid.store.spec.ts`): places a bid, calls `markOutbid()` before HTTP responds, verifies `status: 'outbid'` with correct `outbidAmount` — directly tests RC-1 via the SSE path
+- **Test 4** (`auction.store.spec.ts`): calls `loadAuctions()`, advances `fakeAsync` timer past 10s without flushing HTTP, verifies `listError$` contains a timeout message
+
+**Changes I made:**
+- Accepted: both tests
+- These were gaps found during **requirements review** — the original test plan only covered the HTTP 400 path for RC-1, not the SSE `markOutbid()` path
+- Renumbered auction store tests (Test 4 is now timeout, previous Test 4 became Test 5)
+
+---
+
+### BidForm — Stale Amount Blocks Submit
+
+**Prompt:**
+> During requirements review I noticed that when SSE raises the current bid above the user's typed amount, an `amountStaleWarning` is shown but the submit button stays enabled. Why allow the user to click if the amount is already invalid? Block the button when `amountStaleWarning` is true.
+
+**Expected:**
+A simple condition added to the submit button's disabled state.
+
+**Got:**
+Added `&& !this.amountStaleWarning` to the `canBid` getter — now when SSE raises `currentBid` above the typed amount, the button is disabled until the user updates their amount.
+
+**Changes I made:**
+- Accepted: the fix is minimal and correct
+- This was caught during **requirements review**, not during initial implementation — the original BidForm prompt didn't explicitly specify what should happen to the button when the amount becomes stale
+- The validation in `placeBid()` would have caught it anyway, but blocking the button earlier is better UX and removes a confusing flow
+
+---
+
 ### Global Error Handler — Error Boundaries
 
 **Prompt:**
@@ -184,7 +221,8 @@ A simple class that logs errors to the console.
 **Changes I made:**
 - Accepted: the implementation and noise filtering
 - This was a **gap found during requirements review** — the original plan covered per-feature error handling (HTTP errors, SSE errors) but missed the global catch-all layer
-- Lesson: always cross-check requirements explicitly against the implementation, not just against the plan
+- The **planning phase also missed this** — the architecture plan listed error handling per-service but never mentioned a global `ErrorHandler`. This should have been part of the initial plan.
+- Lesson: always cross-check requirements explicitly against the implementation, not just against the plan. "No silent failures" is a cross-cutting concern that belongs in the architecture phase, not as a late fix.
 
 ---
 
@@ -201,6 +239,7 @@ A simple class that logs errors to the console.
 - Triple `async pipe` subscription in app header — performance issue, fixed to single `*ngIf="... as status"`
 - `urgencyChange` output missing from countdown timer — badge color wasn't updating in real time, required a fix
 - No testing plan in the initial architecture — had to request it separately in a follow-up prompt
+- No global `ErrorHandler` in the architecture plan — "no silent failures" is a cross-cutting requirement that was missed in planning and only caught during requirements review
 
 **Most valuable prompts:**
 The initial planning prompt with the SSE conditions highlighted and the explicit request for clarifying questions — it set the entire architecture and prevented wrong assumptions about NgRx, routing, and auth.
@@ -208,6 +247,11 @@ The initial planning prompt with the SSE conditions highlighted and the explicit
 **Prompts I wish I had written differently:**
 - Should have included "provide a full unit testing plan" in the first prompt — discovering this was missing only after implementation cost extra time
 - Should have specified "validate all Angular 17 syntax before returning code" to catch `$index` and `@else if ... as x` issues earlier
+- The BidForm prompt should have specified "disable the submit button when the typed amount becomes stale" — the AI added an `amountStaleWarning` display but didn't block submission, caught only during review
+- The Unit Tests prompt should have specified "include the SSE path for RC-1 (markOutbid while in-flight)" — the AI only tested the HTTP 400 path, the SSE path was added in a follow-up after requirements review
+
+**How prompts improved through iteration:**
+Each gap found during requirements review became a more precise follow-up prompt. The pattern was: broad initial prompt → AI produces reasonable output → cross-check against requirements → identify gap → targeted follow-up prompt with exact specification. This iterative cycle produced better results than trying to write a perfect prompt upfront.
 
 **Lesson for next time:**
 Always structure the first prompt as: plan first + clarifying questions + testing plan included. Review all generated code before accepting — AI-generated code is a strong starting point but not guaranteed to be correct. Ask for explanations on complex parts to make informed decisions rather than treating AI output as a black box.
