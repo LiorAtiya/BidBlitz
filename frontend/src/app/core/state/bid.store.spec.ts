@@ -82,4 +82,22 @@ describe('BidStore', () => {
     const stored = JSON.parse(localStorage.getItem('bidblitz_my_bids') ?? '[]');
     expect(stored.length).toBe(1);
   });
+
+  // ─── Test 9 ───────────────────────────────────────────────────────────────
+  it('should set status to outbid via markOutbid while HTTP is in-flight (RC-1 SSE path)', () => {
+    // Simulate: user places bid, SSE arrives before HTTP responds
+    store.placeBid('a1', 'Alice', 150, 'Test Auction');
+
+    // SSE path: markOutbid called while status is 'submitting'
+    store.markOutbid('a1', 200);
+
+    let pending: { status: string; outbidAmount?: number } = { status: 'idle' };
+    store.pendingBid$('a1').subscribe(p => pending = p);
+
+    expect(pending.status).toBe('outbid');
+    expect(pending.outbidAmount).toBe(200);
+
+    // Clean up pending HTTP request
+    httpMock.expectOne('/api/bid').flush({ success: true, bid_id: 'b1', currentBid: 150, message: 'ok' });
+  });
 });

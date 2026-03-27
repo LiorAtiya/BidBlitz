@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuctionStore } from './auction.store';
@@ -136,6 +136,25 @@ describe('AuctionStore', () => {
   });
 
   // ─── Test 4 ───────────────────────────────────────────────────────────────
+  it('should set listError when loadAuctions times out', fakeAsync(() => {
+    store.loadAuctions();
+
+    // Advance past the 10s timeout — triggers timeout on first attempt
+    tick(11000);
+    // retry(1) fires a second request — advance past that timeout too
+    tick(11000);
+
+    let error: string | null = null;
+    store.listError$.subscribe(e => error = e);
+
+    expect(error).toBeTruthy();
+    expect(error).toContain('timed out');
+
+    // timeout() cancels both requests — they are already cancelled, just drain them
+    httpMock.match('/api/auctions');
+  }));
+
+  // ─── Test 5 ───────────────────────────────────────────────────────────────
   it('should update currentBid and bidder on valid in-order new_bid event', () => {
     store['updateState']({
       auctions: new Map([['a1', { ...mockAuction }]])
