@@ -57,7 +57,8 @@ export class BidStore implements OnDestroy {
   }
 
   placeBid(auctionId: string, bidder: string, amount: number, auctionTitle: string): void {
-    // Cancel any existing clear timer
+    // Cancel any existing clear timer — prevents double-submit race where
+    // a previous accepted state auto-clears mid-flight and resets to idle
     const existingTimer = this.clearTimers.get(auctionId);
     if (existingTimer) {
       clearTimeout(existingTimer);
